@@ -9,7 +9,7 @@ import { ReserveAction } from "@/components/reserve-action";
 import { getActiveCafeById, type CafeListing, formatTime } from "@/lib/cafe-search-data";
 import { getDemoPlaceById } from "@/lib/demo-place-search";
 
-const hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
 export const metadata: Metadata = { title: "Detail Kafe | Tempat.In" };
 
@@ -28,7 +28,7 @@ async function DetailContent({ params }: Pick<PageProps<"/kafe/[id]">, "params">
 
 function CafeDetail({ cafe }: { cafe: CafeListing }) {
   const today = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "Asia/Jakarta" }).format(new Date());
-  const dayNumber = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].indexOf(today) + 1;
+  const dayNumber = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].indexOf(today);
   const todayHours = cafe.operatingHours.find((hours) => hours.dayOfWeek === dayNumber);
   const isOpen = cafe.isOpen ?? (todayHours ? !todayHours.isClosed && inOpeningHours(todayHours.openTime, todayHours.closeTime) : null);
   const seats = cafe.capacity ? Math.max(0, cafe.capacity.walkInQuota - cafe.capacity.walkInOccupied) : null;
@@ -39,22 +39,22 @@ function CafeDetail({ cafe }: { cafe: CafeListing }) {
 
   return <>
     <div className="place-detail-heading">
-      <div className="place-detail-title"><p className="place-breadcrumb"><Link href="/jelajah-tempat">Jelajah Tempat</Link><span>/</span>{cafe.name}</p><h1>{cafe.name}</h1><p className="place-address">{cafe.address}</p></div>
+      <div className="place-detail-title"><p className="place-breadcrumb"><Link href="/jelajah-tempat">Jelajah Tempat</Link><span>/</span>{cafe.name}</p><div className="place-detail-name"><h1>{cafe.name}</h1>{cafe.isDemo && <span className="place-demo-pill">Data simulasi</span>}</div><p className="place-address">{cafe.address}</p></div>
       <span className={`place-open-badge ${isOpen === false ? "closed" : ""}`} aria-label={isOpen === null ? "Status jam buka belum tersedia" : isOpen ? "Kafe sedang buka" : "Kafe sedang tutup"}>{isOpen === null ? "Jam buka belum tersedia" : isOpen ? "Buka" : "Tutup"}{todayHours && !todayHours.isClosed ? ` · ${formatTime(todayHours.openTime)}–${formatTime(todayHours.closeTime)}` : ""}</span>
     </div>
 
     <div className="place-detail-layout">
       <div className="place-detail-main">
         <div className="place-gallery" aria-label={`Galeri foto ${cafe.name}`}>
-          <CafeImage src={photo} name={cafe.name} hero placeholder={!cafe.photoUrl} />
-          <div className="place-gallery-thumbs" aria-hidden="true"><CafeImage src={photo} name={cafe.name} placeholder={!cafe.photoUrl} /><CafeImage src={photo} name={cafe.name} placeholder={!cafe.photoUrl} /></div>
+          <CafeImage src={photo} name={cafe.name} hero placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} />
+          <div className="place-gallery-thumbs" aria-hidden="true"><CafeImage src={photo} name={cafe.name} placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} /><CafeImage src={photo} name={cafe.name} placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} /></div>
         </div>
         <section className="place-description"><h2>{cafe.description ? "Tentang tempat ini" : "Informasi kafe"}</h2><p>{cafe.description || "Deskripsi kafe belum tersedia."}</p></section>
         <section className="place-facilities"><h2>Fasilitas yang bikin betah</h2><ul>{["Wi-Fi", "Colokan", "Musala", "Indoor", "Outdoor", "Smoking area"].map((name) => {
           const present = cafe.facilities.some((facility) => facilityLabel(facility.name) === name);
           return <li key={name} className={present ? "available" : "unavailable"}><span aria-hidden="true">{present ? "✓" : "–"}</span>{name}{!present && <span className="sr-only"> tidak tersedia</span>}</li>;
         })}</ul></section>
-        <section className="place-location"><h2>Lokasi &amp; jam buka</h2><ul className="place-hours">{cafe.operatingHours.length ? cafe.operatingHours.map((hours) => <li key={hours.dayOfWeek}><span>{hari[hours.dayOfWeek - 1] ?? `Hari ${hours.dayOfWeek}`}</span><span>{hours.isClosed ? "Tutup" : `${formatTime(hours.openTime)}–${formatTime(hours.closeTime)} WIB`}</span></li>) : <li>Jadwal operasional belum tersedia.</li>}</ul>{cafe.mapsUrl ? <a href={cafe.mapsUrl} target="_blank" rel="noreferrer" className="place-maps-link">Buka lokasi di Maps <span aria-hidden="true">↗</span></a> : <p className="place-subtle">Tautan Maps belum tersedia.</p>}</section>
+        <section className="place-location"><h2>Lokasi &amp; jam buka</h2><ul className="place-hours">{cafe.operatingHours.length ? cafe.operatingHours.map((hours) => <li key={hours.dayOfWeek}><span>{hari[hours.dayOfWeek] ?? "Hari tidak diketahui"}</span><span>{hours.isClosed ? "Tutup" : `${formatTime(hours.openTime)}–${formatTime(hours.closeTime)} WIB`}</span></li>) : <li>Jadwal operasional belum tersedia.</li>}</ul>{cafe.mapsUrl ? <a href={cafe.mapsUrl} target="_blank" rel="noreferrer" className="place-maps-link">Buka lokasi di Maps <span aria-hidden="true">↗</span></a> : <p className="place-subtle">Tautan Maps belum tersedia.</p>}</section>
         <p className="place-capacity-note">Deposit berlaku di kafe ini. Ketersediaan jadwal dicek saat reservasi.</p>
       </div>
 
@@ -106,5 +106,5 @@ function facilityLabel(name: string) {
 }
 
 export default function CafeDetailPage({ params }: PageProps<"/kafe/[id]">) {
-  return <><Navbar /><Suspense fallback={<DetailLoading />}><DetailContent params={params} /></Suspense><footer className="place-footer"><div className="shell"><span>© 2026 Tempat.In · Data simulasi</span><span>Find. Book. Chill.</span><span><Link href="/privasi">Privasi</Link> · <Link href="/ketentuan">Ketentuan</Link></span></div></footer></>;
+  return <><Navbar /><Suspense fallback={<DetailLoading />}><DetailContent params={params} /></Suspense><footer className="place-footer"><div className="shell"><span>© 2026 Tempat.In</span><span>Find. Book. Chill.</span><span><Link href="/privasi">Privasi</Link> · <Link href="/ketentuan">Ketentuan</Link></span></div></footer></>;
 }

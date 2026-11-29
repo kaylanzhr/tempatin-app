@@ -33,9 +33,10 @@ function makeCafe(
     photoUrl: image,
     updatedAt,
     isOpen,
+    isDemo: true,
     facilities: facilityKeys.map((key) => facility[key]),
     operatingHours: Array.from({ length: 7 }, (_, index) => ({
-      dayOfWeek: index + 1,
+      dayOfWeek: index,
       isClosed: false,
       openTime: "08:00",
       closeTime: "22:00",

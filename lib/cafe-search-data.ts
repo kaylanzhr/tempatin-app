@@ -42,6 +42,7 @@ export type CafeListing = {
   operatingHours: CafeOperatingHour[];
   capacity: CafeCapacity | null;
   bookingSettings: CafeBookingSettings | null;
+  isDemo?: boolean;
   /** Available for demo listings where opening status is explicitly simulated. */
   isOpen?: boolean;
 };
@@ -157,7 +158,7 @@ async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
     client.from("cafe_booking_settings").select("cafe_id,deposit_per_person,platform_fee_per_booking").in("cafe_id", ids),
   ]);
 
-  if (facilityResult.error || linkResult.error || hourResult.error || capacityResult.error || bookingResult.error) {
+  if (facilityResult.error || linkResult.error || hourResult.error || capacityResult.error) {
     throw new Error("Gagal mengambil informasi fasilitas, jam operasional, atau kapasitas kafe.");
   }
 
@@ -165,7 +166,7 @@ async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
   const links = (linkResult.data ?? []) as CafeFacilityRow[];
   const hours = (hourResult.data ?? []) as OperatingHourRow[];
   const capacities = (capacityResult.data ?? []) as CapacityRow[];
-  const bookingSettings = (bookingResult.data ?? []) as BookingSettingsRow[];
+  const bookingSettings = (bookingResult.error ? [] : bookingResult.data ?? []) as BookingSettingsRow[];
   const facilityById = new Map(facilities.map((facility) => [facility.id, facility]));
   const linksByCafe = new Map<string, CafeFacility[]>();
   for (const link of links) {
