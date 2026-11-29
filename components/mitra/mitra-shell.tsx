@@ -14,14 +14,17 @@ const links: Array<{ label: string; href: string; icon: IconName }> = [
   { label: "Reservasi", href: "/mitra/reservasi", icon: "mail" },
 ];
 
-function Navigation({ close }: { close?: () => void }) {
+function Navigation({ close, currentPage }: { close?: () => void; currentPage: "Dashboard" | "Profil Kafe" }) {
   return <>
     <div className={styles.sidebarTop}>
       <Link href="/mitra" className={styles.brand}><Image src="/images/tempatin-logo.png" alt="" width={42} height={44} /><span>Tempat.In</span></Link>
       <p className={styles.sidebarEyebrow}>Ruang Mitra</p>
       <div className={styles.contextPanel}><strong>Kafe Anda</strong><span>Dashboard operasional</span></div>
       <nav className={styles.navigation} aria-label="Navigasi mitra">
-        {links.map((link) => <Link key={link.href} href={link.href} onClick={close} className={link.href === "/mitra" ? styles.navItemActive : styles.navItem} aria-current={link.href === "/mitra" ? "page" : undefined}><Icon name={link.icon} /><span>{link.label}</span></Link>)}
+        {links.map((link) => {
+          const active = currentPage === "Dashboard" ? link.href === "/mitra" : link.href === "/mitra/profil";
+          return <Link key={link.href} href={link.href} onClick={close} className={active ? styles.navItemActive : styles.navItem} aria-current={active ? "page" : undefined}><Icon name={link.icon} /><span>{link.label}</span></Link>;
+        })}
       </nav>
     </div>
     <div className={styles.sidebarBottom}>
@@ -31,15 +34,15 @@ function Navigation({ close }: { close?: () => void }) {
   </>;
 }
 
-export function MitraShell({ cafeName, fullName, isDemo, children }: { cafeName: string; fullName: string; isDemo: boolean; children: ReactNode }) {
+export function MitraShell({ cafeName, fullName, isDemo, currentPage = "Dashboard", children }: { cafeName: string; fullName: string; isDemo: boolean; currentPage?: "Dashboard" | "Profil Kafe"; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return <div className={styles.shell}>
     <a href="#konten-utama" className="skip-link">Lewati ke konten utama</a>
-    <aside className={styles.sidebar} aria-label="Menu mitra"><Navigation /></aside>
-    {menuOpen && <div className={styles.drawerLayer}><button className={styles.backdrop} onClick={() => setMenuOpen(false)} aria-label="Tutup menu" /><aside className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu mitra"><button className={styles.close} onClick={() => setMenuOpen(false)} aria-label="Tutup menu"><Icon name="close" /></button><Navigation close={() => setMenuOpen(false)} /></aside></div>}
+    <aside className={styles.sidebar} aria-label="Menu mitra"><Navigation currentPage={currentPage} /></aside>
+    {menuOpen && <div className={styles.drawerLayer}><button className={styles.backdrop} onClick={() => setMenuOpen(false)} aria-label="Tutup menu" /><aside className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu mitra"><button className={styles.close} onClick={() => setMenuOpen(false)} aria-label="Tutup menu"><Icon name="close" /></button><Navigation close={() => setMenuOpen(false)} currentPage={currentPage} /></aside></div>}
     <div className={styles.pageColumn}>
       <header className={styles.header}>
-        <div className={styles.headerLeft}><button className={styles.menuButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-label="Buka menu mitra"><Icon name="menu" /></button><p className={styles.breadcrumb}><span>Tempat.In</span><span>/</span><span>Mitra</span><span>/</span><strong>Dashboard</strong></p></div>
+        <div className={styles.headerLeft}><button className={styles.menuButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-label="Buka menu mitra"><Icon name="menu" /></button><p className={styles.breadcrumb}><span>Tempat.In</span><span>/</span><span>Mitra</span><span>/</span><strong>{currentPage}</strong></p></div>
         <div className={styles.identity}>{isDemo && <span className={styles.simulationBadge}>Data simulasi</span>}<span className={styles.avatar} aria-hidden="true">{(fullName || cafeName).slice(0, 2).toLocaleUpperCase("id-ID")}</span><span className={styles.identityCopy}><strong>{cafeName}</strong><small>{fullName || "Akun mitra"}</small></span></div>
       </header>
       {children}
