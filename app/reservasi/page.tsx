@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Navbar } from "@/components/navbar";
@@ -6,7 +7,15 @@ import { getActiveCafeById } from "@/lib/cafe-search-data";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getAccountProfile, roleDestinations } from "@/lib/auth/roles";
 
-export default async function ReservationFormPage({ searchParams }: PageProps<"/reservasi">) {
+export default function ReservationFormPage({ searchParams }: PageProps<"/reservasi">) {
+  return (
+    <Suspense fallback={<main className="shell reservation-page"><p role="status">Memuat rencana kunjungan…</p></main>}>
+      <ReservationForm searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ReservationForm({ searchParams }: Pick<PageProps<"/reservasi">, "searchParams">) {
   const query = await searchParams;
   const cafeId = typeof query.cafe === "string" ? query.cafe : "";
   const returnPath = `/reservasi?${new URLSearchParams({ cafe: cafeId }).toString()}`;
