@@ -1,6 +1,12 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getAccountProfile, roleDestinations, type AccountRole } from "@/lib/auth/roles";
+import {
+  accountSettingsPath,
+  destinationForRole,
+  getAccountProfile,
+  roleDestinations,
+  type AccountRole,
+} from "@/lib/auth/roles";
 import { getSupabaseConfig } from "./config";
 import {
   cookieOptionsForSession,
@@ -23,10 +29,11 @@ function routeRole(pathname: string) {
 export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const requiredRole = routeRole(pathname);
+  const requiresAccount = Boolean(requiredRole) || pathname === accountSettingsPath;
   const config = getSupabaseConfig();
 
   if (!config) {
-    if (!requiredRole) return NextResponse.next({ request });
+    if (!requiresAccount) return NextResponse.next({ request });
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
@@ -69,7 +76,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    if (!requiredRole) {
+    if (!requiresAccount) {
       return withPendingCookies(NextResponse.next({ request }));
     }
 
