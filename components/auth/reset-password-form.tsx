@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, type FormEvent } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import type { ResetPasswordState } from "@/app/reset-kata-sandi/actions";
 import {
   minimumPasswordLength,
@@ -122,25 +121,16 @@ function ResetPasswordFields({ action }: { action: ResetAction }) {
 }
 
 function ResetPasswordSuccess() {
-  const router = useRouter();
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      router.replace("/login?status=password-diperbarui");
-    }, 1800);
-    return () => window.clearTimeout(timer);
-  }, [router]);
-
   return (
     <div className="reset-password-result">
       <p className="reset-password-success" role="status">
-        Kata sandi berhasil disimpan. Kamu akan diarahkan ke halaman masuk.
+        Kata sandi berhasil diperbarui.
       </p>
       <Link
-        href="/login?status=password-diperbarui"
+        href="/login"
         className="login-submit-button reset-password-link"
       >
-        Masuk sekarang
+        Ke Halaman Login
       </Link>
     </div>
   );
