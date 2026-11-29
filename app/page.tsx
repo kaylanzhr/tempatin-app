@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 import { CafeExplorer } from "@/components/cafe-explorer";
 import { CafeImage } from "@/components/cafe-image";
 import { Icon, type IconName } from "@/components/icon";
+import { accountSettingsPath } from "@/lib/auth/roles";
 
 const benefits: { icon: IconName; title: string; text: string }[] = [
   { icon: "plug", title: "Cari fasilitas yang kamu butuhkan.", text: "Butuh colokan, mushola, atau suasana outdoor? Pilih fasilitas yang mendukung cara belajarmu." },
@@ -51,6 +53,6 @@ export default function Home() {
       </div></section>
       <section id="faq" className="section-pad shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr]" aria-labelledby="faq-heading"><div><p className="eyebrow">SEBELUM MULAI MENCARI</p><h2 id="faq-heading" className="section-heading mt-3">Masih penasaran?</h2><p className="mt-5 max-w-sm leading-7 text-muted">Beberapa hal yang perlu kamu tahu tentang Tempat.In dan demo ini.</p><a className="mt-6 inline-flex min-h-11 items-center gap-3 font-semibold underline underline-offset-4" href="#cari-kafe">Yuk, cari tempatmu <Icon name="arrow" /></a></div><div className="faq-list">{questions.map(([question, answer]) => <details key={question}><summary>{question}<Icon name="plus" className="shrink-0" /></summary><p>{answer}</p></details>)}</div></section>
     </main>
-    <footer className="border-t border-line bg-paper"><div className="shell flex flex-col justify-between gap-8 py-10 sm:flex-row sm:items-center"><div><a href="#beranda" className="wordmark">Tempat<span>.In</span></a><p className="mt-2 font-editorial italic text-muted">Find. Book. Chill.</p></div><nav aria-label="Navigasi footer" className="flex flex-wrap gap-6 text-sm"><a href="#cari-kafe">Cari Kafe</a><a href="#cara-kerja">Cara Kerja</a><a href="#faq">FAQ</a></nav><p className="text-xs text-muted">Prototype MVP — Jatinangor</p></div></footer>
+    <footer className="border-t border-line bg-paper"><div className="shell flex flex-col justify-between gap-8 py-10 sm:flex-row sm:items-center"><div><a href="#beranda" className="wordmark">Tempat<span>.In</span></a><p className="mt-2 font-editorial italic text-muted">Find. Book. Chill.</p></div><nav aria-label="Navigasi footer" className="flex flex-wrap gap-6 text-sm"><a href="#cari-kafe">Cari Kafe</a><a href="#cara-kerja">Cara Kerja</a><a href="#faq">FAQ</a><Link href={accountSettingsPath}>Pengaturan Akun</Link></nav><p className="text-xs text-muted">Prototype MVP — Jatinangor</p></div></footer>
   </>;
 }

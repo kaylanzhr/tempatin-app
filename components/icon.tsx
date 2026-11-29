@@ -16,6 +16,10 @@ const paths = {
   cup: "M4 8h13v7a6 6 0 0 1-13 0V8m13 1h2a3 3 0 0 1 0 6h-2M3 22h16M7 2v2m6-2v2",
   plus: "M12 5v14M5 12h14",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.1",
+  user: "M16 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 22v-3a8 8 0 0 1 16 0v3",
+  bag: "M5 9h14v12H5zM8 9V6a4 4 0 0 1 8 0v3",
+  lock: "M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4",
+  logout: "M9 4H3v16h6m1-8h11m-4-4 4 4-4 4",
 } as const;
 
 export type IconName = keyof typeof paths;

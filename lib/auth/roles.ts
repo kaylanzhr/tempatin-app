@@ -8,13 +8,15 @@ export type AccountProfile = {
   isActive: boolean;
 };
 
+export const accountSettingsPath = "/pengaturan-akun";
+
 export const roleDestinations: Record<AccountRole, string> = {
   pengguna: "/pengguna",
   mitra: "/mitra",
   admin: "/admin",
 };
 
-function isAccountRole(value: unknown): value is AccountRole {
+export function isAccountRole(value: unknown): value is AccountRole {
   return typeof value === "string" && accountRoles.includes(value as AccountRole);
 }
 
@@ -40,6 +42,7 @@ export function safeReturnPath(value: FormDataEntryValue | string | null) {
 }
 
 export function destinationForRole(role: AccountRole, next?: string | null) {
+  if (next === accountSettingsPath) return accountSettingsPath;
   if (role === "pengguna" && next) return next;
   return roleDestinations[role];
 }
