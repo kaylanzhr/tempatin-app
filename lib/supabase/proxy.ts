@@ -87,20 +87,9 @@ export async function updateSession(request: NextRequest) {
 
   const profile = await getAccountProfile(supabase, user.id);
   if (!profile?.isActive) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     return withPendingCookies(
       NextResponse.redirect(new URL("/login?status=akun-tidak-aktif", request.url)),
-    );
-  }
-
-  if (pathname === "/login") {
-    const next = request.nextUrl.searchParams.get("next");
-    const destination = destinationForRole(
-      profile.role,
-      next === accountSettingsPath ? next : null,
-    );
-    return withPendingCookies(
-      NextResponse.redirect(new URL(destination, request.url)),
     );
   }
 
