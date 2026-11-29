@@ -36,6 +36,13 @@ function CafeDetail({ cafe }: { cafe: CafeListing }) {
   const deposit = cafe.bookingSettings?.depositPerPerson;
   const fee = cafe.bookingSettings?.platformFeePerBooking;
   const photo = cafe.photoUrl || "/images/cafe-interior.svg";
+  const scheduleDays = cafe.operatingHours;
+  const openScheduleDays = scheduleDays.filter((hours) => !hours.isClosed);
+  const firstOpenDay = openScheduleDays[0];
+  const everyDayHasSameHours = scheduleDays.length === 7
+    && new Set(scheduleDays.map((hours) => hours.dayOfWeek)).size === 7
+    && openScheduleDays.length === 7
+    && openScheduleDays.every((hours) => hours.openTime === firstOpenDay?.openTime && hours.closeTime === firstOpenDay?.closeTime);
 
   return <>
     <div className="place-detail-heading">
@@ -54,7 +61,7 @@ function CafeDetail({ cafe }: { cafe: CafeListing }) {
           const present = cafe.facilities.some((facility) => facilityLabel(facility.name) === name);
           return <li key={name} className={present ? "available" : "unavailable"}><span aria-hidden="true">{present ? "✓" : "–"}</span>{name}{!present && <span className="sr-only"> tidak tersedia</span>}</li>;
         })}</ul></section>
-        <section className="place-location"><h2>Lokasi &amp; jam buka</h2><ul className="place-hours">{cafe.operatingHours.length ? cafe.operatingHours.map((hours) => <li key={hours.dayOfWeek}><span>{hari[hours.dayOfWeek] ?? "Hari tidak diketahui"}</span><span>{hours.isClosed ? "Tutup" : `${formatTime(hours.openTime)}–${formatTime(hours.closeTime)} WIB`}</span></li>) : <li>Jadwal operasional belum tersedia.</li>}</ul>{cafe.mapsUrl ? <a href={cafe.mapsUrl} target="_blank" rel="noreferrer" className="place-maps-link">Buka lokasi di Maps <span aria-hidden="true">↗</span></a> : <p className="place-subtle">Tautan Maps belum tersedia.</p>}</section>
+        <section className="place-location"><h2>Lokasi &amp; jam buka</h2><ul className="place-hours">{scheduleDays.length ? everyDayHasSameHours && firstOpenDay ? <li><span>Setiap hari</span><span>{formatTime(firstOpenDay.openTime)}–{formatTime(firstOpenDay.closeTime)} WIB</span></li> : scheduleDays.map((hours) => <li key={hours.dayOfWeek}><span>{hari[hours.dayOfWeek] ?? "Hari tidak diketahui"}</span><span>{hours.isClosed ? "Tutup" : `${formatTime(hours.openTime)}–${formatTime(hours.closeTime)} WIB`}</span></li>) : <li>Jadwal operasional belum tersedia.</li>}</ul>{cafe.mapsUrl ? <a href={cafe.mapsUrl} target="_blank" rel="noreferrer" className="place-maps-link">Buka lokasi di Maps <span aria-hidden="true">↗</span></a> : <p className="place-subtle">Tautan Maps belum tersedia.</p>}</section>
         <p className="place-capacity-note">Deposit berlaku di kafe ini. Ketersediaan jadwal dicek saat reservasi.</p>
       </div>
 
