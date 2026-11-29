@@ -213,7 +213,7 @@ export function SessionManager({ children }: { children: ReactNode }) {
         const isPublicAuthPage = pathname.startsWith("/login")
           || pathname === "/daftar"
           || pathname === "/lupa-kata-sandi"
-          || pathname === "/reset-kata-sandi";
+          || isPasswordRecoveryPath();
         if (!disposed && !expiringRef.current && !isPublicAuthPage) {
           window.location.replace("/login");
         }
