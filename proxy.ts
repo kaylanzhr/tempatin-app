@@ -6,6 +6,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/login", "/pengguna/:path*", "/mitra/:path*", "/admin/:path*"],
+  matcher: ["/login", "/pengaturan-akun", "/pengguna/:path*", "/mitra/:path*", "/admin/:path*"],
 };
 
