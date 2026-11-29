@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Navbar } from "@/components/navbar";
 import { CafeImage } from "@/components/cafe-image";
 import { getActiveCafeById } from "@/lib/cafe-search-data";
