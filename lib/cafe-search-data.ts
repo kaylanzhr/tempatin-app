@@ -25,6 +25,11 @@ export type CafeCapacity = {
   isStale: boolean;
 };
 
+export type CafeBookingSettings = {
+  depositPerPerson: number;
+  platformFeePerBooking: number;
+};
+
 export type CafeListing = {
   id: string;
   name: string;
@@ -36,6 +41,8 @@ export type CafeListing = {
   facilities: CafeFacility[];
   operatingHours: CafeOperatingHour[];
   capacity: CafeCapacity | null;
+  bookingSettings: CafeBookingSettings | null;
+  isDemo?: boolean;
   /** Available for demo listings where opening status is explicitly simulated. */
   isOpen?: boolean;
 };
@@ -78,6 +85,11 @@ type CapacityRow = {
   walk_in_occupied: number;
   updated_at: string;
 };
+type BookingSettingsRow = {
+  cafe_id: string;
+  deposit_per_person: number;
+  platform_fee_per_booking: number;
+};
 
 const filterDefinitions = [
   { key: "wifi", label: "Wi-Fi", names: ["wi-fi", "wifi"] },
@@ -103,6 +115,7 @@ type PublicDatabase = {
       cafe_facilities: TableDefinition<CafeFacilityRow>;
       cafe_operating_hours: TableDefinition<OperatingHourRow>;
       cafe_capacity: TableDefinition<CapacityRow>;
+      cafe_booking_settings: TableDefinition<BookingSettingsRow>;
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -137,11 +150,12 @@ async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
   const ids = cafes.map(({ id }) => id);
   if (!ids.length) return { cafes: [], filterOptions: makeFilterOptions([]) };
 
-  const [facilityResult, linkResult, hourResult, capacityResult] = await Promise.all([
+  const [facilityResult, linkResult, hourResult, capacityResult, bookingResult] = await Promise.all([
     client.from("facilities").select("id,name,icon_key").eq("is_active", true),
     client.from("cafe_facilities").select("cafe_id,facility_id").in("cafe_id", ids),
     client.from("cafe_operating_hours").select("cafe_id,day_of_week,is_closed,open_time,close_time").in("cafe_id", ids),
     client.from("cafe_capacity").select("cafe_id,total_seats,reservation_quota,walk_in_quota,walk_in_occupied,updated_at").in("cafe_id", ids),
+    client.from("cafe_booking_settings").select("cafe_id,deposit_per_person,platform_fee_per_booking").in("cafe_id", ids),
   ]);
 
   if (facilityResult.error || linkResult.error || hourResult.error || capacityResult.error) {
@@ -152,6 +166,7 @@ async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
   const links = (linkResult.data ?? []) as CafeFacilityRow[];
   const hours = (hourResult.data ?? []) as OperatingHourRow[];
   const capacities = (capacityResult.data ?? []) as CapacityRow[];
+  const bookingSettings = (bookingResult.error ? [] : bookingResult.data ?? []) as BookingSettingsRow[];
   const facilityById = new Map(facilities.map((facility) => [facility.id, facility]));
   const linksByCafe = new Map<string, CafeFacility[]>();
   for (const link of links) {
@@ -175,6 +190,7 @@ async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
   }
 
   const capacityByCafe = new Map(capacities.map((capacity) => [capacity.cafe_id, capacity]));
+  const bookingByCafe = new Map(bookingSettings.map((settings) => [settings.cafe_id, settings]));
   return {
     cafes: cafes.map((cafe) => {
       const capacity = capacityByCafe.get(cafe.id);
@@ -197,6 +213,13 @@ async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
           isStale: Number.isFinite(Date.parse(capacity.updated_at)) &&
             Date.now() - Date.parse(capacity.updated_at) > 24 * 60 * 60 * 1000,
         } : null,
+        bookingSettings: bookingByCafe.has(cafe.id) ? (() => {
+          const settings = bookingByCafe.get(cafe.id)!;
+          return {
+            depositPerPerson: settings.deposit_per_person,
+            platformFeePerBooking: settings.platform_fee_per_booking,
+          };
+        })() : null,
       } satisfies CafeListing;
     }),
     filterOptions: makeFilterOptions(facilities.map((facility) => ({

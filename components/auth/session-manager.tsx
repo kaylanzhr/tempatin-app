@@ -209,12 +209,12 @@ export function SessionManager({ children }: { children: ReactNode }) {
         clearMetadata(sessionKeyRef.current);
         sessionKeyRef.current = null;
         sessionRef.current = null;
-        if (
-          !disposed &&
-          !expiringRef.current &&
-          !window.location.pathname.startsWith("/login") &&
-          !isPasswordRecoveryPath()
-        ) {
+        const { pathname } = window.location;
+        const isPublicAuthPage = pathname.startsWith("/login")
+          || pathname === "/daftar"
+          || pathname === "/lupa-kata-sandi"
+          || pathname === "/reset-kata-sandi";
+        if (!disposed && !expiringRef.current && !isPublicAuthPage) {
           window.location.replace("/login");
         }
         return;

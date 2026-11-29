@@ -1,0 +1,55 @@
+.page { min-height:calc(100dvh - 80px); padding:28px 36px 20px; }
+.content { display:grid; max-width:1500px; gap:22px; margin:0 auto; }
+.heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+.heading h1 { font-size:29px; font-weight:700; letter-spacing:-.035em; line-height:1.2; }
+.heading p { margin-top:8px; color:#81796f; font-size:14px; }
+.actions { display:flex; align-items:center; gap:12px; }
+.secondaryButton,.primaryButton,.photoButton { display:inline-flex; min-height:40px; align-items:center; justify-content:center; border:1px solid #e9e0d5; border-radius:10px; padding:0 15px; background:#fff; color:#315447; font-size:12px; font-weight:700; }
+.secondaryButton,.primaryButton { min-width:150px; }
+.primaryButton { border-color:#8c6b40; background:#8c6b40; color:#fff; cursor:pointer; }
+.primaryButton:hover:not(:disabled) { background:#755833; }
+.primaryButton:disabled { cursor:wait; opacity:.7; }
+.form { display:grid; gap:16px; }
+.profileGrid { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr); align-items:stretch; gap:22px; }
+.card { min-width:0; border:1px solid #e9e0d5; border-radius:15px; background:#fff; padding:20px 22px; }
+.card h2 { font-size:18px; font-weight:700; letter-spacing:-.02em; }
+.fields { display:grid; gap:14px; margin-top:16px; }
+.field { display:grid; gap:7px; min-width:0; }
+.field label,.facilityFieldset legend { color:#332f27; font-size:12px; font-weight:500; }
+.field input,.field textarea { width:100%; min-width:0; min-height:48px; border:1px solid #e9e0d5; border-radius:10px; outline:0; background:#fff; padding:11px 15px; color:#332f27; font:inherit; font-size:13px; }
+.field input::placeholder,.field textarea::placeholder { color:#a1988c; }
+.field textarea { min-height:94px; resize:vertical; line-height:1.65; }
+.field input:focus,.field textarea:focus { border-color:#8c6b40; box-shadow:0 0 0 3px #8c6b401a; }
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"] { border-color:#b6493d; }
+.facilityFieldset { min-width:0; margin-top:19px; border:0; padding:0; }
+.facilityFieldset legend { margin-bottom:13px; font-size:16px; font-weight:700; }
+.facilities { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px 16px; }
+.facilityOption { display:flex; min-height:32px; align-items:center; gap:10px; color:#514c43; font-size:12px; cursor:pointer; }
+.facilityOption input { width:18px; height:18px; flex:0 0 auto; accent-color:#315447; }
+.mapsField { margin-top:40px; }
+.profileNotes { display:grid; gap:7px; margin-top:28px; color:#81796f; font-size:11px; line-height:1.5; }
+.sideCards { display:grid; grid-template-rows:auto 1fr; gap:22px; }
+.photoCard { display:grid; align-content:start; gap:13px; }
+.photoPreview { overflow:hidden; width:100%; aspect-ratio:2.1; background:#eee5d6; }
+.photoPreview img { display:block; width:100%; height:100%; object-fit:cover; }
+.photoButton { justify-self:start; min-width:168px; cursor:pointer; }
+.photoButton:hover,.secondaryButton:hover { background:#faf7f2; }
+.helper,.muted { color:#81796f; font-size:10px; line-height:1.55; }
+.hoursCard { display:grid; align-content:start; gap:16px; }
+.everyDay { color:#81796f; font-size:12px; }
+.timeFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.timezone { margin-top:2px; color:#81796f; font-size:11px; }
+.notice { display:grid; gap:6px; margin-top:8px; border-radius:10px; background:#f7f2e9; padding:12px 14px; }
+.notice strong { font-size:12px; font-weight:650; }
+.notice span { color:#81796f; font-size:10px; line-height:1.5; }
+.fieldError,.error { color:#a84237; font-size:11px; line-height:1.5; }
+.success { border-radius:10px; background:#e8f0e6; padding:12px 15px; color:#315447; font-size:12px; }
+.error { border-radius:10px; background:#fff1ef; padding:12px 15px; }
+.fieldError { margin-top:-2px; }
+.emptyState { border:1px solid #e9e0d5; border-radius:15px; background:#fff; padding:25px; }
+.emptyState h2 { font-size:19px; font-weight:700; }
+.emptyState p { margin-top:8px; color:#81796f; font-size:13px; line-height:1.6; }
+.footer { display:flex; justify-content:space-between; gap:16px; margin-top:4px; border-top:1px solid #e9e0d5; padding-top:16px; color:#81796f; font-size:10px; }
+@media(max-width:1100px) { .page { padding-left:26px; padding-right:26px; }.profileGrid { grid-template-columns:1fr; }.sideCards { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; align-items:stretch; }.photoCard,.hoursCard { min-height:100%; } }
+@media(max-width:800px) { .page { min-height:calc(100dvh - 70px); padding:24px 20px; }.heading h1 { font-size:27px; } }
+@media(max-width:560px) { .page { padding:20px 14px; }.content { gap:18px; }.heading { flex-direction:column; gap:14px; }.heading h1 { font-size:25px; }.actions { width:100%; }.secondaryButton,.primaryButton { flex:1; min-width:0; }.profileGrid { gap:14px; }.card { padding:18px 15px; }.sideCards { grid-template-columns:1fr; gap:14px; }.facilities { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 10px; }.mapsField { margin-top:28px; }.profileNotes { margin-top:20px; }.photoPreview { aspect-ratio:1.9; }.timeFields { gap:10px; }.footer { align-items:flex-start; flex-direction:column; gap:8px; } }

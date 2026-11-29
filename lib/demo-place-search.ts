@@ -27,15 +27,16 @@ function makeCafe(
   return {
     id,
     name,
-    description: `Informasi simulasi untuk ${name}.`,
+    description: `Ruang nyaman di Jatinangor untuk belajar, bekerja, atau bertemu teman. Seluruh informasi ${name} pada halaman ini merupakan data simulasi.`,
     address,
     mapsUrl: null,
     photoUrl: image,
     updatedAt,
     isOpen,
+    isDemo: true,
     facilities: facilityKeys.map((key) => facility[key]),
     operatingHours: Array.from({ length: 7 }, (_, index) => ({
-      dayOfWeek: index + 1,
+      dayOfWeek: index,
       isClosed: false,
       openTime: "08:00",
       closeTime: "22:00",
@@ -47,6 +48,10 @@ function makeCafe(
       walkInOccupied: 14 - seats,
       updatedAt,
       isStale: false,
+    },
+    bookingSettings: {
+      depositPerPerson: 20_000,
+      platformFeePerBooking: 1_000,
     },
   };
 }
@@ -63,4 +68,8 @@ export function getDemoPlaceListings(): { cafes: CafeListing[]; filterOptions: C
       makeCafe("demo-sela-kopi", "Sela Kopi", "Hegarmanah, Jatinangor", "/images/cafe-garden.svg", ["wifi", "colokan", "smoking-area", "indoor"], 5, false, 22),
     ],
   };
+}
+
+export function getDemoPlaceById(id: string): CafeListing | null {
+  return getDemoPlaceListings().cafes.find((cafe) => cafe.id === id) ?? null;
 }
