@@ -287,6 +287,17 @@
   line-height: 1.5;
 }
 
+.login-form-success {
+  margin: -13px 0 18px;
+  padding: 10px 12px;
+  border: 1px solid #cbd9cc;
+  border-radius: 9px;
+  color: #315746;
+  background: #eef4ee;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .login-session-loading,
 .login-session-choice {
   color: #7c746b;

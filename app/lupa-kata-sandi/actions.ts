@@ -30,12 +30,19 @@ export async function requestPasswordReset(
   // Use the exact recovery callback URL registered in Supabase Auth.
   const configuredUrl = process.env.SUPABASE_PASSWORD_RESET_REDIRECT_URL ?? "";
   const redirectUrl = URL.canParse(configuredUrl) ? new URL(configuredUrl) : null;
-  if (!redirectUrl || (redirectUrl.protocol !== "https:" && redirectUrl.protocol !== "http:")) {
+  if (
+    !redirectUrl ||
+    (redirectUrl.protocol !== "https:" && redirectUrl.protocol !== "http:") ||
+    redirectUrl.pathname !== "/auth/reset-password" ||
+    redirectUrl.username ||
+    redirectUrl.password ||
+    redirectUrl.hash
+  ) {
     return { status: "error", email, message: unavailableMessage };
   }
 
   try {
-    const supabase = await createServerSupabaseClient();
+    const supabase = await createServerSupabaseClient(false);
     if (!supabase) return { status: "error", email, message: unavailableMessage };
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {

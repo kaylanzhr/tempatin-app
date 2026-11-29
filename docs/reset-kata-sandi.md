@@ -1,19 +1,17 @@
 # Reset kata sandi
 
-Halaman `/reset-kata-sandi` menggunakan tautan dari email pemulihan Supabase. Pada template **Reset password** di Supabase Auth, arahkan tautan ke aplikasi dengan hash token berikut.
+Alur reset menggunakan PKCE dari `@supabase/ssr` dan template email bawaan Supabase yang berisi `{{ .ConfirmationURL }}`. Template email tidak perlu diubah.
 
-```html
-<a href="{{ .SiteURL }}/reset-kata-sandi?token_hash={{ .TokenHash }}">Buat kata sandi baru</a>
+Atur environment server berikut:
+
+```text
+SUPABASE_PASSWORD_RESET_REDIRECT_URL=https://alamat-aplikasi.example/auth/reset-password
 ```
 
-Atur **Site URL** ke URL dasar aplikasi tanpa garis miring penutup. Jika template dipakai bersama beberapa lingkungan, arahkan tautan ke URL aplikasi yang sesuai.
+URL tersebut harus ditambahkan ke daftar **Redirect URLs** pada konfigurasi Supabase Auth. Untuk pengembangan lokal, tambahkan URL lokal yang persis sama, misalnya `http://localhost:3000/auth/reset-password`, dan gunakan nilai lokal itu pada environment pengembangan.
 
-Tambahkan `SUPABASE_RESET_SESSION_SECRET` ke environment server, bersama `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` yang sudah digunakan untuk login. Buat nilai acak 32 byte dalam format heksadesimal dan gunakan nilai yang sama pada semua instans di lingkungan yang sama.
+`NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` tetap diperlukan seperti pada alur login. `SUPABASE_RESET_SESSION_SECRET` milik alur `token_hash` lama tidak lagi digunakan dan dapat dihapus dari konfigurasi deployment setelah memastikan tidak ada versi aplikasi lama yang masih bergantung padanya.
 
-```sh
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
+`/auth/reset-password` menukar kode PKCE dari Supabase menjadi sesi cookie, lalu mengarahkan pengguna ke `/reset-password`. Form hanya menerima sesi recovery yang tervalidasi dan mengakhiri sesi browser lokal setelah kata sandi berhasil diperbarui.
 
-Supabase memverifikasi token saat formulir dikirim. Sesi pemulihan tersimpan dalam cookie terenkripsi selama maksimal 15 menit agar pengguna bisa mencoba lagi jika Supabase menolak pilihan kata sandi atau terjadi gangguan jaringan. Setelah penyimpanan berhasil, halaman mengakhiri sesi pemulihan dan menyediakan tautan untuk masuk.
-
-Halaman `/lupa-kata-sandi` masih menunggu implementasi pengiriman email. Untuk pengujian tahap ini, gunakan akun uji dan kirim tautan pemulihan dari dasbor Supabase.
+Route lama `/reset-kata-sandi` tetap tersedia dan menampilkan penjelasan untuk meminta tautan baru. Tautan lama berbasis `token_hash` tidak diperlakukan sebagai sesi recovery PKCE.
