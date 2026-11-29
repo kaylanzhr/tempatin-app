@@ -16,6 +16,14 @@ type SessionMessage =
   | { type: "activity"; sessionKey: string; lastActivityAt: number }
   | { type: "logout"; sessionKey: string };
 
+function isPasswordRecoveryPath() {
+  return (
+    window.location.pathname === "/reset-password" ||
+    window.location.pathname === "/reset-kata-sandi" ||
+    window.location.pathname === "/auth/reset-password"
+  );
+}
+
 function getSessionKey(session: Session) {
   try {
     const payload = JSON.parse(

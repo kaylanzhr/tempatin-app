@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState, type FormEvent } from "react";
 import type { ResetPasswordState } from "@/app/reset-kata-sandi/actions";
 import {
   minimumPasswordLength,
@@ -53,7 +54,7 @@ function PasswordField({ name, label, placeholder, error, hint }: PasswordFieldP
           type="button"
           className="login-password-toggle"
           onClick={() => setVisible((current) => !current)}
-          aria-label={`Tampilkan ${label.toLowerCase()}`}
+          aria-label={`${visible ? "Sembunyikan" : "Tampilkan"} ${label.toLowerCase()}`}
           aria-pressed={visible}
           aria-controls={id}
         >
@@ -89,14 +90,7 @@ function ResetPasswordFields({ action }: { action: ResetAction }) {
   }
 
   if (state.success) {
-    return (
-      <div className="reset-password-result">
-        <p className="reset-password-success" role="status">
-          Kata sandi berhasil disimpan. Masuk dengan kata sandi barumu.
-        </p>
-        <Link href="/login" className="login-submit-button reset-password-link">Masuk</Link>
-      </div>
-    );
+    return <ResetPasswordSuccess />;
   }
 
   if (state.invalidLink) return <InvalidRecoveryLink />;
@@ -127,11 +121,37 @@ function ResetPasswordFields({ action }: { action: ResetAction }) {
   );
 }
 
-function InvalidRecoveryLink() {
+function ResetPasswordSuccess() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      router.replace("/login?status=password-diperbarui");
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [router]);
+
+  return (
+    <div className="reset-password-result">
+      <p className="reset-password-success" role="status">
+        Kata sandi berhasil disimpan. Kamu akan diarahkan ke halaman masuk.
+      </p>
+      <Link
+        href="/login?status=password-diperbarui"
+        className="login-submit-button reset-password-link"
+      >
+        Masuk sekarang
+      </Link>
+    </div>
+  );
+}
+
+function InvalidRecoveryLink({ message }: { message?: string }) {
   return (
     <div className="reset-password-result">
       <p className="login-form-error" role="alert">
-        Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.
+        {message ??
+          "Sesi pemulihan tidak tersedia lagi. Minta tautan reset baru untuk melanjutkan."}
       </p>
       <Link href="/lupa-kata-sandi" className="login-submit-button reset-password-link">
         Kembali ke Lupa Kata Sandi
@@ -140,14 +160,24 @@ function InvalidRecoveryLink() {
   );
 }
 
-export function ResetPasswordForm({ action }: { action: ResetAction | null }) {
+export function ResetPasswordForm({
+  action,
+  invalidMessage,
+}: {
+  action: ResetAction | null;
+  invalidMessage?: string;
+}) {
   return (
     <section className="login-form-panel" aria-labelledby="reset-password-heading">
       <div className="login-form-intro">
         <h2 id="reset-password-heading">Bikin kata sandi baru.</h2>
         <p>Satu langkah lagi buat kembali ke Tempat.In.</p>
       </div>
-      {action ? <ResetPasswordFields action={action} /> : <InvalidRecoveryLink />}
+      {action ? (
+        <ResetPasswordFields action={action} />
+      ) : (
+        <InvalidRecoveryLink message={invalidMessage} />
+      )}
     </section>
   );
 }

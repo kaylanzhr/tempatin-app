@@ -38,7 +38,10 @@ export function LoginForm() {
       ? "Sesi kamu berakhir karena tidak ada aktivitas. Silakan masuk kembali."
       : searchParams.get("status") === "akun-tidak-aktif"
       ? "Akunmu sedang tidak aktif. Hubungi pengelola Tempat.In untuk bantuan."
+      : searchParams.get("status") === "password-diperbarui"
+      ? "Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru kamu."
       : null;
+  const passwordUpdated = searchParams.get("status") === "password-diperbarui";
   const emailError = clientErrors.email?.[0] ?? state.errors?.email?.[0];
   const passwordError = clientErrors.password?.[0] ?? state.errors?.password?.[0];
 
@@ -108,7 +111,15 @@ export function LoginForm() {
       </div>
 
       {(state.message || statusMessage) && (
-        <p className="login-form-error" role="alert" aria-live="assertive">
+        <p
+          className={
+            passwordUpdated && !state.message
+              ? "login-form-success"
+              : "login-form-error"
+          }
+          role={passwordUpdated && !state.message ? "status" : "alert"}
+          aria-live="assertive"
+        >
           {state.message ?? statusMessage}
         </p>
       )}
