@@ -39,7 +39,7 @@ export function LoginForm() {
       : searchParams.get("status") === "akun-tidak-aktif"
       ? "Akunmu sedang tidak aktif. Hubungi pengelola Tempat.In untuk bantuan."
       : searchParams.get("status") === "password-diperbarui"
-      ? "Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru kamu."
+      ? "Reset kata sandi berhasil. Silakan login dengan kata sandi baru."
       : null;
   const passwordUpdated = searchParams.get("status") === "password-diperbarui";
   const emailError = clientErrors.email?.[0] ?? state.errors?.email?.[0];
@@ -126,7 +126,7 @@ export function LoginForm() {
 
       {!sessionChecked && <p className="login-session-loading" role="status">Memeriksa sesi...</p>}
 
-      {sessionChecked && activeSession && (
+      {sessionChecked && activeSession && !passwordUpdated && (
         <div className="login-session-choice" role="status">
           <p>Sesi akunmu masih aktif di browser ini.</p>
           {sessionActionError && <p className="login-inline-error" role="alert">{sessionActionError}</p>}
@@ -136,7 +136,7 @@ export function LoginForm() {
         </div>
       )}
 
-      {sessionChecked && !activeSession && <form action={formAction} onSubmit={validate} noValidate aria-busy={pending}>
+      {sessionChecked && (!activeSession || passwordUpdated) && <form action={formAction} onSubmit={validate} noValidate aria-busy={pending}>
         <input type="hidden" name="next" value={next} />
         <div className="login-field-group">
           <label htmlFor="email">Email</label>
