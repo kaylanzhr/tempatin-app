@@ -1,5 +1,7 @@
 "use server";
 
+import { redirect } from "next/navigation";
+
 import {
   isAuthRetryableFetchError,
   isAuthSessionMissingError,
@@ -80,5 +82,5 @@ export async function resetPassword(
 
   await clearPasswordRecoverySession();
   await supabase.auth.signOut({ scope: "local" });
-  return { success: true };
+  redirect("/login?status=password-diperbarui");
 }
