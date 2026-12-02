@@ -15,7 +15,7 @@ export type MitraReservation = {
 export type MitraDashboardData = {
   source: "supabase" | "simulation";
   cafe: { id: string; name: string; address: string } | null;
-  capacity: { total: number; reservationQuota: number; walkInQuota: number; walkInOccupied: number; updatedAt: string | null };
+  capacity: { total: number; reservationQuota: number; walkInQuota: number; walkInOccupied: number; updatedBy: string | null; updatedAt: string | null };
   bookingSettings: { depositPerPerson: number; platformFeePerBooking: number } | null;
   reservationsToday: number;
   checkedInSeats: number;
@@ -60,7 +60,7 @@ function demoDashboard(): MitraDashboardData {
   return {
     source: "simulation",
     cafe: { id: "demo-kafe-nusa", name: "Kafe Nusa", address: "Jatinangor · Listing aktif" },
-    capacity: { total: 30, reservationQuota: 20, walkInQuota: 10, walkInOccupied: 6, updatedAt: new Date(today.getTime() - 5 * 60000).toISOString() },
+    capacity: { total: 30, reservationQuota: 20, walkInQuota: 10, walkInOccupied: 6, updatedBy: null, updatedAt: new Date(today.getTime() - 5 * 60000).toISOString() },
     bookingSettings: { depositPerPerson: 20000, platformFeePerBooking: 1000 },
     reservationsToday: 12,
     checkedInSeats: 8,
@@ -78,7 +78,7 @@ function failedDashboard(cafe: MitraDashboardData["cafe"], message: string): Mit
   return {
     source: "supabase",
     cafe,
-    capacity: { total: 0, reservationQuota: 0, walkInQuota: 0, walkInOccupied: 0, updatedAt: null },
+    capacity: { total: 0, reservationQuota: 0, walkInQuota: 0, walkInOccupied: 0, updatedBy: null, updatedAt: null },
     bookingSettings: null,
     reservationsToday: 0,
     checkedInSeats: 0,
@@ -96,7 +96,7 @@ export async function getMitraDashboardData(): Promise<MitraDashboardData> {
   if (!user) return failedDashboard(null, "Sesi mitra tidak ditemukan.");
 
   const { data: cafe, error: cafeError } = await supabase.from("cafes")
-    .select("id,name,address,cafe_capacity(total_seats,reservation_quota,walk_in_quota,walk_in_occupied,updated_at),cafe_booking_settings(deposit_per_person,platform_fee_per_booking)")
+    .select("id,name,address,cafe_capacity(total_seats,reservation_quota,walk_in_quota,walk_in_occupied,updated_by,updated_at),cafe_booking_settings(deposit_per_person,platform_fee_per_booking)")
     .eq("partner_id", user.id).maybeSingle();
   if (cafeError) return failedDashboard(null, "Data kafe belum dapat dimuat. Coba muat ulang halaman.");
   if (!cafe) return { ...failedDashboard(null, ""), error: null };
@@ -134,6 +134,7 @@ export async function getMitraDashboardData(): Promise<MitraDashboardData> {
       reservationQuota: Number(capacityRelation?.reservation_quota) || 0,
       walkInQuota: Number(capacityRelation?.walk_in_quota) || 0,
       walkInOccupied: Number(capacityRelation?.walk_in_occupied) || 0,
+      updatedBy: capacityRelation?.updated_by ?? null,
       updatedAt: capacityRelation?.updated_at ?? null,
     },
     bookingSettings: settingsRelation ? { depositPerPerson: Number(settingsRelation.deposit_per_person) || 0, platformFeePerBooking: Number(settingsRelation.platform_fee_per_booking) || 0 } : null,

@@ -14,7 +14,7 @@ const links: Array<{ label: string; href: string; icon: IconName }> = [
   { label: "Reservasi", href: "/mitra/reservasi", icon: "mail" },
 ];
 
-function Navigation({ close, currentPage }: { close?: () => void; currentPage: "Dashboard" | "Profil Kafe" }) {
+function Navigation({ close, currentPage }: { close?: () => void; currentPage: "Dashboard" | "Profil Kafe" | "Kapasitas Kafe" }) {
   return <>
     <div className={styles.sidebarTop}>
       <Link href="/mitra" className={styles.brand}><Image src="/images/tempatin-logo.png" alt="" width={42} height={44} /><span>Tempat.In</span></Link>
@@ -22,7 +22,7 @@ function Navigation({ close, currentPage }: { close?: () => void; currentPage: "
       <div className={styles.contextPanel}><strong>Kafe Anda</strong><span>Dashboard operasional</span></div>
       <nav className={styles.navigation} aria-label="Navigasi mitra">
         {links.map((link) => {
-          const active = currentPage === "Dashboard" ? link.href === "/mitra" : link.href === "/mitra/profil";
+          const active = currentPage === "Dashboard" ? link.href === "/mitra" : currentPage === "Profil Kafe" ? link.href === "/mitra/profil" : link.href === "/mitra/kapasitas";
           return <Link key={link.href} href={link.href} onClick={close} className={active ? styles.navItemActive : styles.navItem} aria-current={active ? "page" : undefined}><Icon name={link.icon} /><span>{link.label}</span></Link>;
         })}
       </nav>
@@ -34,7 +34,7 @@ function Navigation({ close, currentPage }: { close?: () => void; currentPage: "
   </>;
 }
 
-export function MitraShell({ cafeName, fullName, isDemo, currentPage = "Dashboard", children }: { cafeName: string; fullName: string; isDemo: boolean; currentPage?: "Dashboard" | "Profil Kafe"; children: ReactNode }) {
+export function MitraShell({ cafeName, fullName, isDemo, currentPage = "Dashboard", children }: { cafeName: string; fullName: string; isDemo: boolean; currentPage?: "Dashboard" | "Profil Kafe" | "Kapasitas Kafe"; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return <div className={styles.shell}>
     <a href="#konten-utama" className="skip-link">Lewati ke konten utama</a>
