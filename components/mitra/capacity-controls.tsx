@@ -28,9 +28,9 @@ export function CapacityAllocationForm({ reservationQuota: initialReservation, w
         <span className={styles.inputWrap}><input aria-label="Area walk-in" name="walkInQuota" type="number" min="0" step="1" inputMode="numeric" required value={walkInQuota} onChange={(event) => setWalkInQuota(event.target.value)} /><span>kursi</span></span>
       </label>
     </div>
-    <p className={valid ? styles.rule : styles.ruleError} aria-live="polite">{valid ? `Total alokasi: ${numericReservation + numericWalkIn} dari ${total} kursi` : `Total alokasi harus tepat ${total} kursi.`}</p>
+    <p className={valid ? styles.rule : styles.ruleError} aria-live="polite">{valid ? `Total alokasi: ${numericReservation + numericWalkIn} / ${total} kursi` : `Total alokasi harus tepat ${total} kursi.`}</p>
     {state.feedback && <Feedback state={state} />}
-    <button className={styles.primaryButton} type="submit" disabled={pending || !valid}>{pending ? "Menyimpan…" : "Simpan alokasi"}</button>
+    <button className={styles.primaryButton} type="submit" disabled={pending || !valid}>{pending ? "Menyimpan…" : "Simpan Alokasi"}</button>
   </form>;
 }
 
@@ -50,6 +50,6 @@ export function WalkInCountForm({ occupied: initialOccupied, quota, updatedAt }:
     </div>
     <p className={styles.rule}>Maksimal {quota} orang sesuai alokasi area walk-in.</p>
     {state.feedback && <Feedback state={state} />}
-    <button className={styles.primaryButton} type="submit" disabled={pending || !valid}>{pending ? "Menyimpan…" : "Simpan jumlah walk-in"}</button>
+    <button className={styles.primaryButton} type="submit" disabled={pending || !valid}>{pending ? "Menyimpan…" : "Simpan Walk-in"}</button>
   </form>;
 }
