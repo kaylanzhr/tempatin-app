@@ -20,17 +20,18 @@ function nonNegativeInteger(value: string) {
 
 async function ownedCapacity() {
   const supabase = await createServerSupabaseClient();
-  if (!supabase) return { error: "Data simulasi hanya untuk pratinjau. Hubungkan Supabase untuk menyimpan perubahan." } as const;
+  if (!supabase) return { ok: false as const, error: "Data simulasi hanya untuk pratinjau. Hubungkan Supabase untuk menyimpan perubahan." };
   await requireRole("mitra", "/mitra/kapasitas");
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sesi mitra berakhir. Masuk kembali untuk menyimpan perubahan." } as const;
-  const { data: cafe, error: cafeError } = await supabase.from("cafes").select("id").eq("partner_id", user.id).maybeSingle();
-  if (cafeError || !cafe) return { error: cafeError ? "Kafe belum dapat diverifikasi. Coba lagi." : "Belum ada kafe yang terhubung ke akun ini." } as const;
+  const userId = user?.id;
+  if (typeof userId !== "string" || !userId) return { ok: false as const, error: "Sesi mitra berakhir. Masuk kembali untuk menyimpan perubahan." };
+  const { data: cafe, error: cafeError } = await supabase.from("cafes").select("id").eq("partner_id", userId).maybeSingle();
+  if (cafeError || !cafe) return { ok: false as const, error: cafeError ? "Kafe belum dapat diverifikasi. Coba lagi." : "Belum ada kafe yang terhubung ke akun ini." };
   const { data: capacity, error: capacityError } = await supabase.from("cafe_capacity")
     .select("total_seats,reservation_quota,walk_in_quota,walk_in_occupied,updated_at")
     .eq("cafe_id", cafe.id).maybeSingle();
-  if (capacityError || !capacity) return { error: "Data kapasitas belum tersedia. Minta admin melengkapi data kafe." } as const;
-  return { supabase, user, cafe, capacity } as const;
+  if (capacityError || !capacity) return { ok: false as const, error: "Data kapasitas belum tersedia. Minta admin melengkapi data kafe." };
+  return { ok: true as const, supabase, userId, cafe, capacity };
 }
 
 function revalidateCapacity(cafeId: string) {
@@ -46,8 +47,8 @@ export async function saveCapacityAllocation(_previous: CapacityFormState, formD
     return { values, feedback: { type: "error", text: "Kuota harus berupa bilangan bulat nol atau lebih." } };
   }
   const allocation = await ownedCapacity();
-  if ("error" in allocation) return { values, feedback: { type: "error", text: allocation.error } };
-  const { capacity, cafe, supabase, user } = allocation;
+  if (!allocation.ok) return { values, feedback: { type: "error", text: allocation.error } };
+  const { capacity, cafe, supabase, userId } = allocation;
   if (text(formData, "expectedUpdatedAt") !== (capacity.updated_at ?? "")) {
     return { values, feedback: { type: "error", text: "Data kapasitas berubah sejak halaman dibuka. Muat ulang sebelum menyimpan." } };
   }
@@ -68,7 +69,7 @@ export async function saveCapacityAllocation(_previous: CapacityFormState, formD
     return { values, feedback: { type: "error", text: `Kuota reservasi minimal ${acceptedSeats} kursi untuk menampung reservasi yang sudah diterima.` } };
   }
 
-  let update = supabase.from("cafe_capacity").update({ reservation_quota: reservationQuota, walk_in_quota: walkInQuota, updated_by: user.id, updated_at: new Date().toISOString() }).eq("cafe_id", cafe.id)
+  let update = supabase.from("cafe_capacity").update({ reservation_quota: reservationQuota, walk_in_quota: walkInQuota, updated_by: userId, updated_at: new Date().toISOString() }).eq("cafe_id", cafe.id)
     .eq("total_seats", capacity.total_seats).eq("reservation_quota", capacity.reservation_quota)
     .eq("walk_in_quota", capacity.walk_in_quota).eq("walk_in_occupied", capacity.walk_in_occupied);
   update = capacity.updated_at ? update.eq("updated_at", capacity.updated_at) : update.is("updated_at", null);
@@ -82,8 +83,8 @@ export async function saveWalkInCount(_previous: CapacityFormState, formData: Fo
   const values = { walkInOccupied: text(formData, "walkInOccupied") };
   if (!nonNegativeInteger(values.walkInOccupied)) return { values, feedback: { type: "error", text: "Jumlah walk-in harus berupa bilangan bulat nol atau lebih." } };
   const allocation = await ownedCapacity();
-  if ("error" in allocation) return { values, feedback: { type: "error", text: allocation.error } };
-  const { capacity, cafe, supabase, user } = allocation;
+  if (!allocation.ok) return { values, feedback: { type: "error", text: allocation.error } };
+  const { capacity, cafe, supabase, userId } = allocation;
   if (text(formData, "expectedUpdatedAt") !== (capacity.updated_at ?? "")) {
     return { values, feedback: { type: "error", text: "Data kapasitas berubah sejak halaman dibuka. Muat ulang sebelum menyimpan." } };
   }
@@ -91,7 +92,7 @@ export async function saveWalkInCount(_previous: CapacityFormState, formData: Fo
   if (occupied > Number(capacity.walk_in_quota)) {
     return { values, feedback: { type: "error", text: `Jumlah walk-in tidak boleh melebihi kuota ${capacity.walk_in_quota} kursi.` } };
   }
-  let update = supabase.from("cafe_capacity").update({ walk_in_occupied: occupied, updated_by: user.id, updated_at: new Date().toISOString() }).eq("cafe_id", cafe.id)
+  let update = supabase.from("cafe_capacity").update({ walk_in_occupied: occupied, updated_by: userId, updated_at: new Date().toISOString() }).eq("cafe_id", cafe.id)
     .eq("total_seats", capacity.total_seats).eq("reservation_quota", capacity.reservation_quota)
     .eq("walk_in_quota", capacity.walk_in_quota).eq("walk_in_occupied", capacity.walk_in_occupied);
   update = capacity.updated_at ? update.eq("updated_at", capacity.updated_at) : update.is("updated_at", null);
