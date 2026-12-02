@@ -40,26 +40,24 @@ async function CapacityContent() {
 
   return <MitraShell cafeName={cafeName} fullName={profile.fullName || "Akun mitra"} isDemo={data.source === "simulation"} currentPage="Kapasitas Kafe">
     <main className={styles.page} id="konten-utama"><div className={styles.content}>
-      <section className={styles.heading} aria-labelledby="capacity-title"><div><h1 id="capacity-title">Kapasitas Kafe</h1><p>Atur kursi reservasi dan walk-in agar jumlah di Tempat.In sesuai kondisi kafe.</p>{data.source === "simulation" && <span className={styles.mobileDemo}>Data simulasi</span>}</div><Link href="/mitra" className={styles.secondaryButton}>Kembali ke Dashboard</Link></section>
+      <section className={styles.heading} aria-labelledby="capacity-title"><div><h1 id="capacity-title">Kapasitas Kafe</h1><p>Perbarui kondisi di lokasi supaya pengunjung nggak salah rencana</p>{data.source === "simulation" && <span className={styles.mobileDemo}>Data simulasi</span>}</div><span className={styles.updated}>Terakhir diperbarui {updatedLabel(capacity.updatedAt)}</span></section>
 
       {data.error ? <section className={styles.state} role="alert"><h2>Kapasitas belum dapat dimuat</h2><p>{data.error}</p><Link href="/mitra/kapasitas" className={styles.secondaryButton}>Coba lagi</Link></section>
         : !data.cafe ? <section className={styles.state} role="status"><h2>Belum ada kafe yang terhubung</h2><p>Akun ini belum terhubung ke kafe. Hubungi admin Tempat.In agar profil mitra dapat disiapkan.</p></section>
           : <>
             <section className={styles.summary} aria-label="Ringkasan kapasitas">
-              <article><span>Total kursi fisik</span><strong>{capacity.total}</strong><small>{capacity.reservationQuota} reservasi + {capacity.walkInQuota} walk-in</small></article>
-              <article><span>Kursi terpakai sekarang</span><strong>{occupied}</strong><small>{reservationUsed} reservasi check-in + {capacity.walkInOccupied} walk-in</small></article>
-              <article><span>Kursi kosong secara fisik</span><strong>{physicallyAvailable}</strong><small>Kapasitas fisik dikurangi semua pengunjung yang sedang hadir</small></article>
-              <article><span>Sisa kuota reservasi</span><strong>{reservationAvailable}</strong><small>Dari {capacity.reservationQuota} kursi reservasi, sebelum penahanan jadwal lain</small></article>
+              <article><span>Kapasitas total</span><strong>{capacity.total}</strong><small>Total kursi fisik</small></article>
+              <article><span>Kuota reservasi</span><strong>{capacity.reservationQuota}</strong><small>Kursi untuk pengunjung reservasi</small></article>
+              <article><span>Area walk-in</span><strong>{capacity.walkInQuota}</strong><small>Kursi untuk pengunjung langsung</small></article>
+              <article><span>Kursi kosong sekarang</span><strong>{physicallyAvailable}</strong><small>{reservationAvailable} reservasi + {walkInAvailable} walk-in</small></article>
             </section>
 
             <div className={styles.grid}>
-              <section className={styles.card} aria-labelledby="allocation-title"><h2 id="allocation-title">Alokasi kursi</h2><p className={styles.description}>Jumlah kuota reservasi dan area walk-in harus sama dengan kapasitas total kafe.</p><div className={styles.totalNote}><span>Kapasitas total kafe</span><strong>{capacity.total} kursi</strong></div><CapacityAllocationForm reservationQuota={capacity.reservationQuota} walkInQuota={capacity.walkInQuota} total={capacity.total} updatedAt={capacity.updatedAt} /><p className={styles.helper}>Kuota reservasi tidak dapat dikurangi di bawah jumlah kursi pada reservasi yang sudah diterima.</p></section>
-
-              <section className={styles.card} aria-labelledby="walk-title"><h2 id="walk-title">Pengunjung walk-in</h2><p className={styles.description}>Catat jumlah pengunjung langsung yang sedang berada di kafe.</p><div className={styles.occupiedDisplay}><strong>{capacity.walkInOccupied}</strong><span>dari {capacity.walkInQuota} kursi walk-in terpakai</span></div><WalkInCountForm occupied={capacity.walkInOccupied} quota={capacity.walkInQuota} updatedAt={capacity.updatedAt} /><div className={styles.available}><span>Sisa kursi area walk-in</span><strong>{walkInAvailable}</strong></div></section>
+              <section className={styles.card} aria-labelledby="current-title"><h2 id="current-title">Kondisi saat ini</h2><p className={styles.description}>{updatedFull}</p><div className={styles.currentRow}><span>Reservasi yang sedang berlangsung</span><strong>{reservationUsed} kursi</strong></div><div className={styles.currentRow}><span>Pengunjung langsung di lokasi</span><strong>{capacity.walkInOccupied} kursi</strong></div><div className={styles.totalNote}><span>Total kursi terpakai</span><strong>{occupied} dari {capacity.total} kursi</strong></div><div className={styles.highlight}><strong>{reservationAvailable} kursi reservasi masih tersedia saat ini.</strong><small>Kuota reservasi dapat berubah mengikuti slot yang akan datang.</small></div></section>
+              <section className={styles.card} aria-labelledby="walk-title"><h2 id="walk-title">Catat pengunjung langsung</h2><p className={styles.description}>Perbarui jumlah pengunjung walk-in yang sedang berada di kafe.</p><div className={styles.occupiedDisplay}><strong>{capacity.walkInOccupied}</strong><span>{capacity.walkInOccupied} terpakai · {walkInAvailable} kosong dari {capacity.walkInQuota} kursi</span></div><WalkInCountForm occupied={capacity.walkInOccupied} quota={capacity.walkInQuota} updatedAt={capacity.updatedAt} /></section>
             </div>
 
-            <section className={styles.note} aria-label="Informasi kapasitas"><span className={styles.noteIcon} aria-hidden="true">i</span><div><strong>Perhitungan kursi tetap konsisten</strong><p>Total kursi terpakai = reservasi yang sudah check-in + pengunjung walk-in. Reservasi yang check-in tidak dihitung dua kali pada area walk-in.</p></div></section>
-            <p className={styles.updated}>Diperbarui {updatedLabel(capacity.updatedAt)}{dateTime && <> · {updatedFull} WIB</>}</p>
+            <section className={`${styles.card} ${styles.allocationCard}`} aria-labelledby="allocation-title"><h2 id="allocation-title">Alokasi kursi</h2><p className={styles.description}>Atur pembagian kapasitas untuk reservasi dan pengunjung walk-in.</p><CapacityAllocationForm reservationQuota={capacity.reservationQuota} walkInQuota={capacity.walkInQuota} total={capacity.total} updatedAt={capacity.updatedAt} /><p className={styles.helper}>Jangan turunkan kuota di bawah reservasi yang sudah dikonfirmasi.</p></section>
           </>}
 
       <footer className={styles.footer}><span>© 2026 Tempat.In · Ruang Mitra</span><span>Find. Book. Chill.</span></footer>
