@@ -21,7 +21,7 @@ async function ReservationDetailContent({ params, searchParams }: ReservationDet
   const backHref = reservationListHref(filters);
   return <ReservationWorkspace cafeName={context.cafe?.name ?? "Kafe Anda"} fullName={profile.fullName ?? "Akun mitra"} isDemo={context.isDemo}>
     {context.status !== "ready" ? <ReservationState kind={context.status} /> : result?.status === "ok" && result.reservation
-      ? <ReservationDetailView reservation={result.reservation} backHref={backHref} />
+      ? <ReservationDetailView reservation={result.reservation} backHref={backHref} cafeName={context.cafe.name} />
       : <ReservationState kind="error" backHref={backHref} />}
   </ReservationWorkspace>;
 }

@@ -1,9 +1,9 @@
 # Daftar reservasi mitra
 
-- Daftar: `/mitra/reservasi`; detail read-only: `/mitra/reservasi/[id]`.
+- Daftar: `/mitra/reservasi`; detail dan tindakan mitra: `/mitra/reservasi/[id]`. Lihat [panduan detail](./partner-reservation-detail.md).
 - Kedua route memerlukan sesi aktif dengan role mitra melalui `requireRole`.
 - Kafe dicari dengan `cafes.partner_id = auth.getUser().id`. Semua query reservasi dibatasi `cafe_id` tersebut; detail juga dibatasi `id`.
-- Kolom yang dibaca: `id`, `cafe_id`, `booking_code`, `customer_name_snapshot`, `start_at`, `end_at`, `party_size`, `status`. Tidak ada join profil pelanggan, penulisan database, atau service role.
+- Kolom daftar: `id`, `cafe_id`, `booking_code`, `customer_name_snapshot`, `start_at`, `end_at`, `party_size`, `status`. Tidak ada join profil pelanggan atau service role. Mutasi detail dilakukan melalui RPC atomik yang perlu diterapkan manual.
 - Parameter URL: `q`, `date` (YYYY-MM-DD), `status`, `page`. Form GET menghapus halaman lama saat Terapkan/Enter. Link pagination/detail menyimpan filter.
 - Ringkasan menghitung seluruh data tanggal WIB terpilih, sebelum pencarian/status/pagination. Pembacaan dilakukan dalam batch 500 agar ringkasan tidak terpotong batas default PostgREST.
 - Sumber default adalah tabel `reservations` existing. Tidak ada fallback fixture untuk data kosong atau error.

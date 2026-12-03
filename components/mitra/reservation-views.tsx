@@ -3,8 +3,11 @@ import type { ReactNode } from "react";
 import { MitraShell } from "@/components/mitra/mitra-shell";
 import shared from "@/components/mitra/mitra-dashboard.module.css";
 import styles from "./reservations.module.css";
+import detailStyles from "./reservation-detail.module.css";
+import { ReservationActions } from "./reservation-actions";
+import { integerMoney, reservationFinance, rupiah, type PartnerReservationDetail } from "@/lib/mitra/reservation-detail";
 import { formatReservationDate, formatReservationTime, reservationDetailHref, reservationListHref, reservationStatuses,
-  reservationsPath, type PartnerReservation, type ReservationFilters, type ReservationStatus, type selectReservations } from "@/lib/mitra/reservation-filters";
+  reservationsPath, type ReservationFilters, type ReservationStatus, type selectReservations } from "@/lib/mitra/reservation-filters";
 
 export function ReservationWorkspace({ cafeName, fullName, isDemo, children }: { cafeName: string; fullName: string; isDemo: boolean; children: ReactNode }) {
   return <MitraShell cafeName={cafeName} fullName={fullName} isDemo={isDemo} currentPage="Reservasi">
@@ -63,16 +66,39 @@ export function ReservationListView({ filters, data }: { filters: ReservationFil
   </>;
 }
 
-export function ReservationDetailView({ reservation: row, backHref }: { reservation: PartnerReservation; backHref: string }) {
+export function ReservationDetailView({ reservation: row, backHref, cafeName = "Kafe Anda" }: { reservation: PartnerReservationDetail; backHref: string; cafeName?: string }) {
+  const finance = reservationFinance(row);
+  const payment = finance.effectivePayment;
+  const paymentLabels: Record<string, string> = { succeeded: "Lunas", pending: "Menunggu pembayaran", processing: "Sedang diproses", failed: "Gagal", expired: "Kedaluwarsa", cancelled: "Dibatalkan" };
+  const money = (value: number | null) => value === null ? "Belum tersedia" : rupiah(value);
+  const usages = [...row.usages].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
   return <>
-    <section className={shared.intro}><div><h1>Detail reservasi</h1><p>Informasi pesanan untuk kafe Anda.</p></div></section>
-    <section className={`${shared.card} ${styles.detail}`} aria-label="Informasi reservasi"><h2>{row.code}</h2>
-      {row.isDemo && <span className={shared.simulationBadge}>Data simulasi</span>}
-      <dl><div><dt>Pemesan</dt><dd>{row.customerName}</dd></div><div><dt>Kode reservasi</dt><dd>{row.code}</dd></div>
-        <div><dt>Mulai kunjungan</dt><dd>{formatReservationDate(row.startAt)}, {formatReservationTime(row.startAt)} WIB</dd></div>
-        <div><dt>Selesai kunjungan</dt><dd>{formatReservationDate(row.endAt)}, {formatReservationTime(row.endAt)} WIB</dd></div>
-        <div><dt>Jumlah orang</dt><dd>{row.partySize} orang</dd></div><div><dt>Status reservasi</dt><dd><ReservationStatusBadge status={row.status} /></dd></div>
-      </dl><Link className={shared.button} href={backHref}>← Kembali ke daftar reservasi</Link>
-    </section>
+    <section className={shared.intro}><div><h1>Detail Reservasi</h1><p>Periksa kunjungan dan catat penggunaan deposit di kafe.</p></div></section>
+    <div className={detailStyles.heading}><p>Reservasi / {row.code}</p><ReservationStatusBadge status={row.status} /></div>
+    {finance.errors.length > 0 && <section className={detailStyles.anomaly} role="alert"><strong>Data deposit perlu diperiksa</strong><ul>{finance.errors.map((error) => <li key={error}>{error}</li>)}</ul></section>}
+    <div className={detailStyles.grid}>
+      <section className={`${shared.card} ${detailStyles.customer}`} aria-label="Informasi pemesan"><h2>{row.customerName}</h2><p>{row.code} · {cafeName}</p>
+        <dl><div><dt>Tanggal</dt><dd>{formatReservationDate(row.startAt)}</dd></div>
+          <div><dt>Waktu</dt><dd>{formatReservationTime(row.startAt)}–{formatReservationTime(row.endAt)} WIB{formatReservationDate(row.startAt) !== formatReservationDate(row.endAt) && <small> · sampai {formatReservationDate(row.endAt)}</small>}</dd></div>
+          <div><dt>Jumlah &amp; preferensi</dt><dd>{row.partySize} orang · {row.areaPreference || "Preferensi area tidak diisi"}</dd></div>
+          <div><dt>Catatan</dt><dd>{row.notes || "Tidak ada catatan"}</dd></div>
+          <div><dt>Kedatangan</dt><dd>{row.checkedInAt ? `Check-in · ${formatReservationDate(row.checkedInAt)}, ${formatReservationTime(row.checkedInAt)} WIB` : row.status === "confirmed" ? "Menunggu kedatangan" : "Waktu kedatangan belum tercatat"}</dd></div></dl>
+      </section>
+      <section className={`${shared.card} ${detailStyles.payment}`} aria-label="Pembayaran reservasi"><h2>Pembayaran reservasi</h2>
+        <span className={detailStyles.paymentBadge}>{payment ? paymentLabels[payment.status] ?? "Status belum dikenal" : "Belum ada pembayaran"}</span>
+        {payment?.isSimulation && <p><span className={shared.simulationBadge}>Pembayaran simulasi</span></p>}
+        <dl><div><dt>Deposit {row.partySize} orang</dt><dd>{money(row.depositTotal)}</dd></div><div><dt>Biaya platform</dt><dd>{money(row.platformFee)}</dd></div>
+          <div className={detailStyles.total}><dt>{payment?.status === "succeeded" ? "Total dibayar" : "Total tagihan"}</dt><dd>{money(payment?.status === "succeeded" ? payment.amount : row.totalAmount)}</dd></div></dl>
+        <p>Biaya platform tidak masuk deposit menu.</p>
+      </section>
+      <section className={`${shared.card} ${detailStyles.history}`} aria-labelledby="deposit-history-title"><h2 id="deposit-history-title">Riwayat pemakaian deposit</h2><p>Dicatat oleh staf saat pelanggan membeli menu.</p>
+        {usages.length ? <div className={shared.tableWrap}><table className={shared.table}><thead><tr><th scope="col">Waktu</th><th scope="col">Keterangan</th><th scope="col">Deposit dipakai</th></tr></thead><tbody>{usages.map((usage) => <tr key={usage.id}>
+          <td data-label="Waktu"><span>{formatReservationTime(usage.createdAt)} WIB<small>{formatReservationDate(usage.createdAt)}</small></span></td><td data-label="Keterangan">{usage.description || "Keterangan belum tersedia"}</td><td data-label="Deposit dipakai">{money(integerMoney(usage.amount))}</td>
+        </tr>)}</tbody></table></div> : <p className={shared.empty}>Belum ada penggunaan deposit.</p>}
+        <div className={detailStyles.usageTotal}><span>Total deposit terpakai</span><strong>{money(integerMoney(finance.used))}</strong></div><p>Pemakaian deposit tidak boleh melebihi sisa yang tersedia.</p>
+      </section>
+      <ReservationActions detail={row} />
+    </div>
+    <div><Link className={shared.button} href={backHref}>← Kembali ke daftar reservasi</Link></div>
   </>;
 }

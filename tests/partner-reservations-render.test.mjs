@@ -11,6 +11,8 @@ const root = new URL("../", import.meta.url);
 const dataModule = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "next/navigation") return next(dataModule("export function useRouter(){return {refresh(){}}}"), context);
+    if (specifier === "@/app/mitra/reservasi/[id]/actions") return next(dataModule("export async function mutatePartnerReservation(){return {ok:false,message:'Pratinjau visual'}}"), context);
     if (specifier === "server-only") return next(dataModule("export {}"), context);
     if (specifier.endsWith(".module.css")) return next(dataModule("export default new Proxy({}, {get: (_, key) => String(key)})"), context);
     if (specifier === "next/link") return next(dataModule(`import React from ${JSON.stringify(import.meta.resolve("react"))}; export default function Link({href,children,...props}){return React.createElement('a',{href,...props},children)}`), context);
@@ -24,6 +26,10 @@ registerHooks({
       const extension = fs.existsSync(new URL(`${path}.tsx`, root)) ? ".tsx" : ".ts";
       return next(new URL(path + extension, root).href, context);
     }
+    if (specifier.startsWith(".") && context.parentURL?.startsWith("file:")) {
+      const path = new URL(`${specifier}.tsx`, context.parentURL);
+      if (fs.existsSync(path)) return next(path.href, context);
+    }
     return next(specifier, context);
   },
   load(url, context, next) {
@@ -36,7 +42,7 @@ registerHooks({
 });
 
 const { ReservationWorkspace, ReservationListView, ReservationDetailView, ReservationState } = await import("../components/mitra/reservation-views.tsx");
-const { makePartnerReservationsDemo } = await import("../lib/mitra/reservations-demo.ts");
+const { makePartnerReservationsDemo, makeDemoReservationDetail } = await import("../lib/mitra/reservations-demo.ts");
 const { parseReservationFilters, selectReservations, reservationListHref } = await import("../lib/mitra/reservation-filters.ts");
 const now = new Date("2026-12-04T00:00:00+07:00");
 const rows = makePartnerReservationsDemo("cafe-preview", now);
@@ -45,7 +51,7 @@ export function renderReservationPreview(query = {}, id = null, state = null) {
   const filters = parseReservationFilters(query, now);
   const reservation = id ? rows.find((row) => row.id === id) : null;
   const view = state ? React.createElement(ReservationState, { kind: state }) : reservation
-    ? React.createElement(ReservationDetailView, { reservation, backHref: reservationListHref(filters) })
+    ? React.createElement(ReservationDetailView, { reservation: makeDemoReservationDetail(reservation), cafeName: "Kafe Nusa", backHref: reservationListHref(filters) })
     : React.createElement(ReservationListView, { filters, data: selectReservations(rows, filters) });
   const html = renderToStaticMarkup(React.createElement(ReservationWorkspace, { cafeName: "Kafe Nusa", fullName: "Pemilik Kafe", isDemo: true }, view));
   return html;
@@ -82,10 +88,26 @@ test("render empty dan error dipisahkan secara jelas", () => {
   assert.match(renderReservationPreview({}, null, "no-cafe"), /Belum ada kafe yang terhubung/);
 });
 
+test("detail menampilkan snapshot, saldo, riwayat, dan dialog tindakan sesuai status", () => {
+  const html = renderReservationPreview({}, rows[0].id);
+  assert.match(html, /Detail Reservasi/);
+  assert.match(html, /Periksa kunjungan dan catat penggunaan deposit di kafe/);
+  assert.match(html, /Biaya platform tidak masuk deposit menu/);
+  assert.match(html, /Total dibayar/);
+  assert.match(html, /Rp\s*(?:&#xA0;)?10\.000/);
+  assert.match(html, /Pembelian menu pertama/);
+  assert.match(html, /Catat Penggunaan Deposit/);
+  assert.match(html, /<dialog/);
+  assert.match(html, /Selesaikan Kunjungan/);
+  const unpaid = renderReservationPreview({}, rows[3].id);
+  assert.match(unpaid, /Total tagihan/);
+  assert.ok(!unpaid.includes('>Catat Penggunaan Deposit</button>'));
+});
+
 // Optional local visual fixture, without adding a route or bypass to the application.
 if (process.env.PARTNER_RESERVATIONS_RENDER_PREVIEW === "true") {
   const http = await import("node:http");
-  const css = ["components/mitra/mitra-dashboard.module.css", "components/mitra/reservations.module.css"].map((path) => fs.readFileSync(new URL(path, root), "utf8")).join("\n");
+  const css = ["components/mitra/mitra-dashboard.module.css", "components/mitra/reservations.module.css", "components/mitra/reservation-detail.module.css"].map((path) => fs.readFileSync(new URL(path, root), "utf8")).join("\n");
   http.createServer((request, response) => {
     const url = new URL(request.url, "http://localhost:3002");
     const id = url.pathname.startsWith("/mitra/reservasi/") ? decodeURIComponent(url.pathname.split("/").at(-1)) : null;

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 
 registerHooks({ resolve(specifier, context, next) {
+  if (specifier === "next/headers") return next("data:text/javascript,export async function cookies(){return {get:()=>undefined,set:()=>{}}}", context);
   if (specifier === "server-only") return next("data:text/javascript,export%20%7B%7D", context);
   if (specifier === "@/lib/supabase/server") return next("data:text/javascript,export async function createServerSupabaseClient(){return globalThis.__partnerClient ?? null}", context);
   if (specifier === "next/navigation") return next("data:text/javascript,export function redirect(url){throw new Error('REDIRECT:'+url)}", context);
@@ -249,7 +250,8 @@ test("mode demo tetap membutuhkan sesi dan kafe serta detail konsisten", async (
   assert.equal(context.isDemo, true);
   const result = await getPartnerReservations(context, parseReservationFilters({}));
   const row = result.rows[0];
-  assert.deepEqual((await getPartnerReservationDetail(context, row.id)).reservation, row);
+  assert.equal((await getPartnerReservationDetail(context, row.id)).reservation.id, row.id);
+  assert.equal((await getPartnerReservationDetail(context, row.id)).reservation.status, row.status);
   assert.equal(calls.filter((call) => call.table === "reservations").length, 0);
   assert.equal((await getPartnerReservationDetail({ ...context, cafe: { ...context.cafe, id: "cafe-b" } }, row.id)).reservation, null);
 });
